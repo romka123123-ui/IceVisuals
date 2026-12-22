@@ -11,8 +11,18 @@ jobs:
         with:
           java-version: '25'   # нужна для Loom; сам мод компилируется под Java 21
           distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
       - name: Сборка JAR
-        run: chmod +x ./gradlew && ./gradlew build
+        run: |
+          chmod +x ./gradlew
+          for attempt in 1 2 3 4; do
+            ./gradlew build && exit 0
+            echo "Попытка $attempt не удалась, повтор через минуту"
+            sleep 60
+          done
+          exit 1
       - uses: actions/upload-artifact@v7
         with:
           name: IceVisuals-jar
